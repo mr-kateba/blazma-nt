@@ -216,7 +216,7 @@ function DeviceDetail({ id, onBack }: { id: number; onBack: () => void }): React
 
 function InfoTile({ label, value }: { label: string; value: string }): React.JSX.Element {
   return (
-    <div className="rounded-lg border border-line bg-panel px-3 py-2">
+    <div className="rounded-[4px] border border-line bg-panel px-3 py-2">
       <div className="text-[10px] uppercase tracking-wide text-faint">{label}</div>
       <div className="tnum mt-0.5 truncate text-sm text-ink">{value}</div>
     </div>

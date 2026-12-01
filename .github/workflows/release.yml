@@ -47,5 +47,6 @@ jobs:
         with:
           tag_name: ${{ steps.tag.outputs.name }}
           target_commitish: ${{ github.sha }}
-          files: release/*.exe
-          generate_release_notes: true
+          name: Nakhla NT ${{ steps.tag.outputs.name }}
+          body_path: docs/release-notes.md
+          files: release/Nakhla-NT-Setup-*.exe

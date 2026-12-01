@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { app } from 'electron'
-import type { CaptureBackendStatus, EnvironmentReport } from '../../shared/types.js'
+import type { CaptureBackendStatus, CaptureEnginePreference, EnvironmentReport } from '../../shared/types.js'
 import { powershell, run } from '../utils/proc.js'
 
 const WIRESHARK_DIRS = [
@@ -65,7 +65,9 @@ export async function pktmonAvailable(): Promise<boolean> {
  * The UI shows this verbatim so the user is never left guessing why capture is
  * unavailable.
  */
-export async function buildEnvironmentReport(): Promise<EnvironmentReport> {
+export async function buildEnvironmentReport(
+  preference: CaptureEnginePreference = 'auto'
+): Promise<EnvironmentReport> {
   const dumpcap = findTool('dumpcap.exe')
   const tshark = findTool('tshark.exe')
   const hasNpcap = npcapInstalled()
@@ -101,7 +103,7 @@ export async function buildEnvironmentReport(): Promise<EnvironmentReport> {
     reason: !pktmon
       ? 'pktmon.exe is not present on this Windows build.'
       : !elevated
-        ? 'pktmon requires an elevated (Administrator) process.'
+        ? 'Built into Windows, no download needed. Needs Administrator: use "Restart as administrator".'
         : null,
     toolPath: pktmon ? join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'pktmon.exe') : null,
     version: null,
@@ -119,7 +121,9 @@ export async function buildEnvironmentReport(): Promise<EnvironmentReport> {
     requiresElevation: false
   })
 
-  const selected = backends.find((b) => b.available && b.id !== 'system-only')?.id ?? 'system-only'
+  const allowed = (id: CaptureBackendStatus['id']): boolean =>
+    id === 'npcap-dumpcap' ? preference !== 'pktmon' : id === 'pktmon' ? preference !== 'npcap' : false
+  const selected = backends.find((b) => b.available && allowed(b.id))?.id ?? 'system-only'
 
   return {
     npcapInstalled: hasNpcap,

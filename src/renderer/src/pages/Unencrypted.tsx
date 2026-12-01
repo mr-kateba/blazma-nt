@@ -46,7 +46,7 @@ export function UnencryptedPage(): React.JSX.Element {
       </PageHeader>
 
       {settings.privacyMode && (
-        <div className="mb-3 rounded-lg border border-line bg-panel px-4 py-2.5 text-xs text-muted">
+        <div className="mb-3 rounded-[4px] border border-line bg-panel px-4 py-2.5 text-xs text-muted">
           {t('engine.privacyOn')} — {t('settings.privacyModeHelp')}
         </div>
       )}

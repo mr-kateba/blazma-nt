@@ -1,28 +1,30 @@
 # Architecture
 
-## Why this stack
-
-The specification asked for Rust + Tauri. That was reconsidered against a hard
-constraint: the build machine had no Rust toolchain, no MSVC build tools and no
-Windows SDK, and installing them is a multi-gigabyte interactive step requiring
-administrator rights. The development rules also required an application that is
-genuinely buildable, runnable and verified — not source that had never been
-compiled.
-
-The chosen stack builds and runs today, with no native compilation at any point:
+## Stack
 
 | Layer | Choice | Reason |
 | --- | --- | --- |
-| Shell | Electron 43 | Prebuilt binaries; no toolchain needed |
-| Capture | Npcap via `dumpcap` | Official, stable, no FFI or native binding |
+| Shell | Electron 43 | Prebuilt binaries, no native compilation |
+| Capture | Npcap via `dumpcap`, or Windows' built-in `pktmon` | Official tools, no FFI or kernel code of our own |
 | Backend | TypeScript in the main process | One language across the app; strict typing |
-| Database | `node:sqlite` (Node 24, built into Electron 43) | Zero dependencies, no compilation |
-| UI | React 19 + TypeScript + Tailwind 4 + Recharts | As specified |
+| Database | `node-sqlite3-wasm` | SQLite without native modules |
+| UI | React 19 + TypeScript + Tailwind 4 + Recharts | |
 
 The capture layer is isolated behind the `CaptureSource` interface
-(`src/backend/capture/source.ts`). A future native engine — Rust over the Npcap
-SDK — can implement that interface and replace `DumpcapSource` without touching
-the parser, the flow tracker, the database or a single line of UI code.
+(`src/backend/capture/source.ts`). Two sources implement it:
+
+- `DumpcapSource` streams classic pcap from `dumpcap -P` (needs Npcap and
+  Wireshark's `dumpcap.exe`). Live, lowest latency.
+- `PktmonSource` uses `pktmon.exe`, which ships with Windows 10 1809+ and
+  Windows 11. pktmon writes ETL files, so it runs short start → stop →
+  `etl2pcap` cycles (a few seconds each), limited to NIC components
+  (`--comp nics`). `etl2pcap` emits pcapng, read by `capture/pcapng.ts`, and
+  frames logged twice within a few milliseconds are dropped. Needs
+  Administrator rights; the app can restart itself elevated from Settings.
+
+Settings → Capture engine chooses Automatic (dumpcap, then pktmon), pktmon or
+Npcap only. Both sources feed the same parser, so everything after this point
+is identical.
 
 ## Data flow
 
@@ -120,7 +122,7 @@ Redaction is structural rather than a post-processing filter:
 
 - **You see what the adapter sees.** On a switched network, a host observes its
   own traffic plus broadcast and multicast. Full visibility of other devices
-  requires a monitor/SPAN port or a router-side capture. blazma.nt does not
+  requires a monitor/SPAN port or a router-side capture. Nakhla NT does not
   ARP-spoof to widen its view, and never will.
 - **Wi-Fi in managed mode** shows the machine's own traffic, not the whole WLAN.
 - **TLS 1.3** encrypts the certificate exchange, so certificate names are

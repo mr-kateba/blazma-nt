@@ -132,16 +132,19 @@ export class Engine {
 
     this.setStatus({ state: 'starting', error: null, interfaceId: iface.id, interfaceName: iface.name })
 
-    const env = await buildEnvironmentReport()
+    const preference = this.settings.get().captureEngine
+    const env = await buildEnvironmentReport(preference)
     const dumpcap = env.backends.find((b) => b.id === 'npcap-dumpcap')
     const pktmon = env.backends.find((b) => b.id === 'pktmon')
 
-    // Prefer the live Npcap/dumpcap path; fall back to the built-in pktmon
-    // engine when Npcap is not installed. Only when neither can run do we stop.
+    // 'auto' prefers the live Npcap/dumpcap path and falls back to Windows'
+    // built-in pktmon engine; the user can also pin either one in Settings.
     let source: CaptureSource
     let backendId: CaptureBackendId
+    const allowDumpcap = preference !== 'pktmon'
+    const allowPktmon = preference !== 'npcap'
 
-    if (dumpcap?.available && dumpcap.toolPath && iface.capturable) {
+    if (allowDumpcap && dumpcap?.available && dumpcap.toolPath && iface.capturable) {
       backendId = 'npcap-dumpcap'
       source = new DumpcapSource({
         toolPath: dumpcap.toolPath,
@@ -149,29 +152,30 @@ export class Engine {
         snapLength: 1024,
         version: dumpcap.version
       })
-    } else if (pktmon?.available) {
+    } else if (allowPktmon && pktmon?.available) {
       backendId = 'pktmon'
       source = new PktmonSource({ toolPath: pktmon.toolPath ?? undefined, snapLength: 512 })
-    } else if (env.npcapInstalled && dumpcap && !dumpcap.available) {
+    } else if (allowPktmon && pktmon && !pktmon.available && pktmon.reason?.includes('Administrator') &&
+      (preference === 'pktmon' || !env.npcapInstalled)) {
+      throw failure(
+        'E_PKTMON_NEEDS_ADMIN',
+        'The built-in Windows pktmon engine needs Administrator rights. Use "Restart as administrator" in Settings, or install Npcap.'
+      )
+    } else if (allowDumpcap && env.npcapInstalled && dumpcap && !dumpcap.available) {
       throw failure(
         'E_DUMPCAP_MISSING',
         dumpcap.reason ??
           'Npcap is installed but dumpcap.exe was not found. Install Wireshark, which provides it.'
       )
-    } else if (dumpcap?.available && !iface.capturable) {
+    } else if (allowDumpcap && dumpcap?.available && !iface.capturable) {
       throw failure(
         'E_IFACE_NOT_CAPTURABLE',
         `Interface "${iface.name}" has no Npcap capture device. Choose an adapter marked as capturable.`
       )
-    } else if (pktmon && !pktmon.available && pktmon.reason?.includes('Administrator')) {
-      throw failure(
-        'E_CAPTURE_FAILED',
-        'No capture driver is available. Either install Npcap, or restart blazma.nt as Administrator to use the built-in Windows pktmon engine.'
-      )
     } else {
       throw failure(
         'E_NPCAP_MISSING',
-        'No packet-capture backend is available. Install Npcap (npcap.com) for the best performance, or run blazma.nt as Administrator to use the built-in Windows pktmon engine.'
+        'No packet-capture engine is available. Install Npcap (npcap.com), or run Nakhla NT as Administrator to use the built-in Windows pktmon engine.'
       )
     }
 

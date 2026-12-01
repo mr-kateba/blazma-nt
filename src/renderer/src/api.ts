@@ -8,16 +8,16 @@ interface Bridge {
 
 declare global {
   interface Window {
-    blazma: Bridge
+    nakhla: Bridge
   }
 }
 
 /** Typed access to the backend. Throws with the backend's message on failure. */
 export const api = {
   invoke: <C extends ApiChannel>(channel: C, payload?: ApiMap[C]['req']): Promise<ApiMap[C]['res']> =>
-    window.blazma.invoke(channel, payload),
+    window.nakhla.invoke(channel, payload),
   on: <C extends EventChannel>(channel: C, listener: (payload: EventMap[C]) => void): (() => void) =>
-    window.blazma.on(channel, listener)
+    window.nakhla.on(channel, listener)
 }
 
 /** Normalises the Error thrown across IPC into a displayable string. */

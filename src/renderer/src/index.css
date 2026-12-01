@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-/* IBM Plex Sans Arabic, the Blazma family typeface (OFL-1.1, see fonts/OFL.txt). */
+/* IBM Plex Sans Arabic for body text (OFL-1.1, see fonts/OFL.txt). */
 @font-face {
   font-family: 'Plex Arabic';
   font-weight: 400;
@@ -30,58 +30,82 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
 }
 
+/* Readex Pro for headings (OFL-1.1, see fonts/OFL-ReadexPro.txt). */
+@font-face {
+  font-family: 'Readex Pro';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/readex-arabic.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: 'Readex Pro';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/readex-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
+}
+
 /*
-  Theme tokens. Both palettes are defined here and switched by the data-theme
-  attribute on <html>, so every component can use semantic colours and never
-  needs a dark: variant. The colours are the Blazma family's (the same as
-  Blazma Get, Boost, Crosshair and AI): graphite surfaces, an #FF6D00 accent
-  and the #FFB300 -> #FF3D00 logo gradient.
+  Theme tokens (Nakhla: ink and yellow). Both palettes are defined here and
+  switched by the data-theme attribute on <html>, so every component uses
+  semantic colours and never needs a dark: variant. Yellow is a fill colour;
+  text on it is always ink. In the light theme accent-coloured text uses a
+  dark ochre (--accent-text) because yellow text is unreadable on white.
 */
 :root,
 :root[data-theme='dark'] {
-  --bg: #121216;
-  --bg-elevated: #16161b;
-  --panel: #1c1c22;
-  --panel-hover: #26262e;
-  --border: #2a2a33;
-  --border-strong: #3a3a45;
-  --text: #f2f2f5;
-  --text-muted: #a0a0ab;
-  --text-faint: #6e6e7a;
-  --accent: #ff6d00;
-  --accent-soft: rgba(255, 109, 0, 0.14);
-  --on-accent: #ffffff;
-  --ok: #34d399;
-  --ok-soft: #10302a;
-  --warn: #ffb300;
-  --warn-soft: #33270a;
-  --danger: #ff5252;
-  --danger-soft: #3a1a1c;
-  --violet: #a78bfa;
-  --grid: #24242c;
+  --bg: #0b0b0c;
+  --bg-elevated: #141416;
+  --panel: #141416;
+  --panel-hover: #232327;
+  --border: #2b2b2f;
+  --border-strong: #3a3a40;
+  --text: #f3f3f0;
+  --text-muted: #a6a6a0;
+  --text-faint: #6e6e69;
+  --accent: #f5c518;
+  --accent-hover: #ffd43b;
+  --accent-text: #f5c518;
+  --accent-soft: rgba(245, 197, 24, 0.12);
+  --on-accent: #0b0b0c;
+  --ok: #4cc38a;
+  --ok-soft: rgba(76, 195, 138, 0.12);
+  --warn: #ff9f1a;
+  --warn-soft: rgba(255, 159, 26, 0.12);
+  --danger: #ff5a4e;
+  --danger-soft: rgba(255, 90, 78, 0.12);
+  --violet: #d4d4cf;
+  --grid: #1c1c1f;
+  --chart-up: #d4d4cf;
+  color-scheme: dark;
 }
 
 :root[data-theme='light'] {
-  --bg: #f5f6f8;
+  --bg: #f3f3f0;
   --bg-elevated: #ffffff;
   --panel: #ffffff;
-  --panel-hover: #eef0f4;
-  --border: #dfe2e8;
-  --border-strong: #c5cad3;
-  --text: #1c1f26;
-  --text-muted: #5a6070;
-  --text-faint: #848a99;
-  --accent: #c2410c;
-  --accent-soft: rgba(255, 109, 0, 0.12);
-  --on-accent: #ffffff;
-  --ok: #15803d;
-  --ok-soft: #dcf3e4;
-  --warn: #b45309;
-  --warn-soft: #fff7e6;
-  --danger: #c53030;
-  --danger-soft: #fdecec;
-  --violet: #7c3aed;
-  --grid: #e8eaee;
+  --panel-hover: #eaeae5;
+  --border: #deded8;
+  --border-strong: #c9c9c2;
+  --text: #0b0b0c;
+  --text-muted: #55554f;
+  --text-faint: #85857e;
+  --accent: #f5c518;
+  --accent-hover: #e6b70f;
+  --accent-text: #7a5c00;
+  --accent-soft: rgba(245, 197, 24, 0.22);
+  --on-accent: #0b0b0c;
+  --ok: #11804f;
+  --ok-soft: rgba(17, 128, 79, 0.1);
+  --warn: #b86200;
+  --warn-soft: rgba(184, 98, 0, 0.1);
+  --danger: #c9372c;
+  --danger-soft: rgba(201, 55, 44, 0.1);
+  --violet: #2b2b2f;
+  --grid: #eaeae5;
+  --chart-up: #55554f;
+  color-scheme: light;
 }
 
 @theme inline {
@@ -95,6 +119,8 @@
   --color-muted: var(--text-muted);
   --color-faint: var(--text-faint);
   --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-text: var(--accent-text);
   --color-accent-soft: var(--accent-soft);
   --color-on-accent: var(--on-accent);
   --color-ok: var(--ok);
@@ -108,6 +134,21 @@
 
 * {
   box-sizing: border-box;
+}
+
+h1,
+h2,
+h3 {
+  font-family: 'Readex Pro', 'Plex Arabic', 'Segoe UI', sans-serif;
+  font-weight: 500;
+}
+
+/*
+  Accent-coloured text must stay readable in the light theme, where the yellow
+  itself is only used as a fill. Unlayered, so it wins over the utility.
+*/
+.text-accent {
+  color: var(--accent-text);
 }
 
 html,
@@ -161,7 +202,7 @@ body {
 }
 ::-webkit-scrollbar-thumb {
   background: var(--border-strong);
-  border-radius: 6px;
+  border-radius: 0;
   border: 2px solid var(--bg);
 }
 ::-webkit-scrollbar-thumb:hover {
@@ -180,23 +221,4 @@ body {
 /* Recharts injects inline SVG; keep its focus outlines from flashing. */
 .recharts-wrapper :focus {
   outline: none;
-}
-
-@keyframes pulse-dot {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.35;
-  }
-}
-.live-dot {
-  animation: pulse-dot 1.6s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .live-dot {
-    animation: none;
-  }
 }

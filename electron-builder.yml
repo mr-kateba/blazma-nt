@@ -1,6 +1,8 @@
+# appId must never change: electron-builder derives the uninstall GUID from it,
+# so keeping it is what lets 1.1.0 upgrade an existing blazma.nt install in place.
 appId: nt.blazma.app
-productName: blazma.nt
-copyright: blazma.nt
+productName: Nakhla NT
+copyright: Copyright (c) kateba
 
 directories:
   output: release
@@ -15,14 +17,15 @@ files:
 asar: true
 
 win:
+  icon: build/icon.ico
   target:
     - target: nsis
       arch:
         - x64
-  artifactName: ${productName}-Setup-${version}.exe
+  artifactName: Nakhla-NT-Setup-${version}.exe
   # Capture works without elevation once Npcap is installed with the
   # "restrict to Administrators" option turned off, so the app does not demand
-  # elevation it may not need.
+  # elevation it may not need. The built-in pktmon engine asks for it on demand.
   requestedExecutionLevel: asInvoker
 
 nsis:
@@ -31,6 +34,9 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: blazma.nt
+  shortcutName: Nakhla NT
+  uninstallDisplayName: Nakhla NT ${version}
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
   deleteAppDataOnUninstall: false
   include: build/installer.nsh

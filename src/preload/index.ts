@@ -30,4 +30,4 @@ const bridge = {
 
 export type Bridge = typeof bridge
 
-contextBridge.exposeInMainWorld('blazma', bridge)
+contextBridge.exposeInMainWorld('nakhla', bridge)

@@ -24,6 +24,7 @@ export function SettingsPage(): React.JSX.Element {
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <Card title={t('settings.capture')}>
+          <CaptureEnginePicker />
           <EnvironmentPanel />
         </Card>
 
@@ -44,7 +45,7 @@ export function SettingsPage(): React.JSX.Element {
             onChange={(value) => void updateSettings({ storeUnencryptedMetadata: value })}
             label={t('settings.storeUnencrypted')}
           />
-          <p className="mt-2 rounded-lg border border-line bg-bg-elevated px-3 py-2 text-[11px] leading-relaxed text-muted">
+          <p className="mt-2 rounded-[4px] border border-line bg-bg-elevated px-3 py-2 text-[11px] leading-relaxed text-muted">
             {t('settings.telemetry')}
           </p>
         </Card>
@@ -63,7 +64,7 @@ export function SettingsPage(): React.JSX.Element {
             <Button onClick={() => void refreshInterfaces()}>{t('action.refresh')}</Button>
             <div className="mt-2 max-h-64 space-y-1.5 overflow-y-auto">
               {interfaces.map((i) => (
-                <div key={i.id} className="rounded-lg border border-line bg-bg-elevated px-3 py-2 text-xs">
+                <div key={i.id} className="rounded-[4px] border border-line bg-bg-elevated px-3 py-2 text-xs">
                   <div className="flex items-center gap-2">
                     <span className="font-medium text-ink">{i.name}</span>
                     <Badge tone={i.status === 'Up' ? 'ok' : 'neutral'}>{i.status}</Badge>
@@ -165,7 +166,7 @@ export function SettingsPage(): React.JSX.Element {
             <span className="tnum text-sm">{formatBytes(dbStats.data?.sizeBytes ?? 0)}</span>
           </Row>
 
-          <div className="mt-3 max-h-40 overflow-y-auto rounded-lg border border-line bg-bg-elevated p-2 text-[11px]">
+          <div className="mt-3 max-h-40 overflow-y-auto rounded-[4px] border border-line bg-bg-elevated p-2 text-[11px]">
             {(dbStats.data?.tables ?? []).map((table) => (
               <div key={table.name} className="flex justify-between py-0.5">
                 <span className="mono text-muted">{table.name}</span>
@@ -186,7 +187,7 @@ export function SettingsPage(): React.JSX.Element {
         </Card>
       </div>
 
-      <p className="mt-4 rounded-lg border border-line bg-panel px-4 py-3 text-xs leading-relaxed text-muted">
+      <p className="mt-4 rounded-[4px] border border-line bg-panel px-4 py-3 text-xs leading-relaxed text-muted">
         {t('legal.notice')}
       </p>
       {env && (
@@ -207,6 +208,45 @@ function Row({ label, children }: { label: string; children: React.ReactNode }):
   )
 }
 
+function CaptureEnginePicker(): React.JSX.Element {
+  const { t, settings, env, updateSettings, refreshInterfaces, notify } = useApp()
+  const pktmon = env?.backends.find((b) => b.id === 'pktmon')
+  const needsAdmin = Boolean(pktmon?.toolPath) && env?.elevated === false && settings.captureEngine !== 'npcap'
+
+  const relaunch = (): void => {
+    void api
+      .invoke('app:relaunchElevated')
+      .then((r) => {
+        if (!r.ok) notify(t('settings.relaunchDeclined'), 'error')
+      })
+      .catch((err: unknown) => notify(errorMessage(err), 'error'))
+  }
+
+  return (
+    <div className="mb-3 space-y-2 border-b border-line pb-3">
+      <Row label={t('settings.engine')}>
+        <Select
+          value={settings.captureEngine}
+          onChange={(value) => {
+            void updateSettings({ captureEngine: value }).then(() => refreshInterfaces())
+          }}
+          options={[
+            { value: 'auto', label: t('settings.engineAuto') },
+            { value: 'pktmon', label: t('settings.enginePktmon') },
+            { value: 'npcap', label: t('settings.engineNpcap') }
+          ]}
+        />
+      </Row>
+      <p className="text-[11px] leading-relaxed text-muted">{t('settings.engineHelp')}</p>
+      {needsAdmin && (
+        <Button onClick={relaunch} variant={settings.captureEngine === 'pktmon' ? 'primary' : 'default'}>
+          {t('settings.relaunchAdmin')}
+        </Button>
+      )}
+    </div>
+  )
+}
+
 export function EnvironmentPanel(): React.JSX.Element {
   const { t, env } = useApp()
   if (!env) return <span className="text-sm text-muted">…</span>
@@ -214,19 +254,19 @@ export function EnvironmentPanel(): React.JSX.Element {
   return (
     <div className="space-y-2 text-[13px]">
       <div className="flex items-center gap-2">
-        <Badge tone={env.npcapInstalled ? 'ok' : 'danger'}>Npcap</Badge>
+        <Badge tone={env.npcapInstalled ? 'ok' : 'neutral'}>Npcap</Badge>
         <span className="text-muted">
           {env.npcapInstalled ? (env.npcapVersion ?? 'installed') : t('env.npcapMissing')}
         </span>
       </div>
-      {!env.npcapInstalled && (
-        <p className="rounded-lg border border-danger/40 bg-danger-soft px-3 py-2 text-xs leading-relaxed text-danger">
+      {env.selectedBackend === 'system-only' && (
+        <p className="rounded-[4px] border border-warn/40 bg-warn-soft px-3 py-2 text-xs leading-relaxed text-warn">
           {t('env.npcapHelp')}
         </p>
       )}
 
       {env.backends.map((backend) => (
-        <div key={backend.id} className="rounded-lg border border-line bg-bg-elevated px-3 py-2">
+        <div key={backend.id} className="rounded-[4px] border border-line bg-bg-elevated px-3 py-2">
           <div className="flex items-center gap-2">
             <Badge tone={backend.available ? 'ok' : 'neutral'}>{backend.id}</Badge>
             {backend.requiresElevation && <Badge tone="warn">admin</Badge>}

@@ -6,7 +6,7 @@ import type { Language } from '@shared/types'
  * languages, which the TranslationKey type enforces at compile time.
  */
 const en = {
-  'app.name': 'blazma.nt',
+  'app.name': 'Nakhla NT',
   'app.tagline': 'Network monitoring & traffic analysis',
 
   'nav.dashboard': 'Dashboard',
@@ -156,6 +156,7 @@ const en = {
   'dns.clearConfirm': 'Delete all stored DNS queries? This cannot be undone.',
 
   'pcap.title': 'Packet capture',
+  'pcap.needsNpcap': 'Saving .pcap files needs Npcap and Wireshark',
   'pcap.explain':
     'Packets are only written to disk while a capture you started is running. Nothing is recorded automatically.',
   'pcap.start': 'Start packet capture',
@@ -192,17 +193,25 @@ const en = {
   'settings.dbSize': 'Database size',
   'settings.telemetry': 'Telemetry is disabled and cannot be enabled. No data leaves this computer.',
 
-  'env.npcapMissing': 'Npcap is required to monitor network traffic.',
+  'env.npcapMissing': 'Npcap is not installed (optional).',
   'env.npcapHelp':
-    'Install Npcap from npcap.com and enable "WinPcap API-compatible mode" during setup, then restart blazma.nt.',
+    'No capture engine can run yet. Either restart as administrator to use the pktmon engine built into Windows, or install Npcap from npcap.com (with "WinPcap API-compatible mode") and Wireshark for instant live capture.',
   'env.dumpcapMissing': 'dumpcap.exe was not found.',
   'env.dumpcapHelp':
-    'blazma.nt captures through dumpcap, the capture helper installed with Wireshark. Install Wireshark and restart the app.',
+    'Nakhla NT captures through dumpcap, the capture helper installed with Wireshark. Install Wireshark and restart the app.',
   'env.notElevated': 'Not running as Administrator.',
   'env.ready': 'Capture environment ready',
+  'settings.engine': 'Capture engine',
+  'settings.engineAuto': 'Automatic (Npcap first, then Windows pktmon)',
+  'settings.engineNpcap': 'Npcap + dumpcap (live, needs Wireshark)',
+  'settings.enginePktmon': 'Windows pktmon (built in, needs Administrator)',
+  'settings.engineHelp': 'pktmon is part of Windows, so nothing has to be installed. It captures on all network adapters and shows traffic in batches every few seconds.',
+  'settings.relaunchAdmin': 'Restart as administrator',
+  'settings.relaunchDeclined': 'Administrator rights were not granted.',
+  'err.E_PKTMON_NEEDS_ADMIN': 'The built-in Windows engine (pktmon) needs Administrator rights. Use "Restart as administrator" in Settings, or install Npcap.',
 
   'legal.notice':
-    'Monitor only networks you own or are authorised to monitor. blazma.nt is passive and read-only: it never injects, spoofs or redirects traffic.',
+    'Monitor only networks you own or are authorised to monitor. Nakhla NT is passive and read-only: it never injects, spoofs or redirects traffic.',
 
   'log.export': 'Export logs',
   'log.clear': 'Clear logs',
@@ -216,7 +225,7 @@ const en = {
   'router.gateway': 'Gateway',
   'router.model': 'Model',
   'router.notControllable':
-    'This router was found but blazma.nt has no control integration for it. Monitoring still works.',
+    'This router was found but Nakhla NT has no control integration for it. Monitoring still works.',
   'router.connect': 'Connect',
   'router.disconnect': 'Disconnect',
   'router.forget': 'Forget saved login',
@@ -225,10 +234,10 @@ const en = {
   'router.connecting': 'Connecting…',
   'router.username': 'Admin username',
   'router.password': 'Admin password',
-  'router.usernameHint': 'Usually "admin". This is your router login, entered only into blazma.nt.',
+  'router.usernameHint': 'Usually "admin". This is your router login, entered only into Nakhla NT.',
   'router.save': 'Remember this login (encrypted on this PC)',
   'router.credentialNote':
-    'Your password is encrypted with the Windows keystore and never leaves this machine. blazma.nt uses it only to log in to your router.',
+    'Your password is encrypted with the Windows keystore and never leaves this machine. Nakhla NT uses it only to log in to your router.',
   'router.devices': 'Devices on the router',
   'router.block': 'Cut internet',
   'router.unblock': 'Restore internet',
@@ -238,7 +247,7 @@ const en = {
   'router.self': 'This PC',
   'router.blockConfirm': 'Cut this device off the network via the router? You can restore it at any time.',
   'router.blockSelfConfirm':
-    'This is the computer running blazma.nt. Blocking it will cut YOUR OWN internet and you may lose access to the router. Continue?',
+    'This is the computer running Nakhla NT. Blocking it will cut YOUR OWN internet and you may lose access to the router. Continue?',
   'router.rebootConfirm': 'Reboot the router now? Everyone on the network will lose connection for about a minute.',
   'router.reboot': 'Reboot router',
   'router.dns': 'Router DNS',
@@ -258,16 +267,16 @@ const en = {
   // Backend error codes. The engine sends a code plus an English fallback; the
   // UI shows these when it recognises the code.
   'err.E_NPCAP_MISSING':
-    'Npcap is required to monitor network traffic. Install Npcap from npcap.com with "WinPcap API-compatible mode" enabled, then restart blazma.nt.',
+    'Npcap is required to monitor network traffic. Install Npcap from npcap.com with "WinPcap API-compatible mode" enabled, then restart Nakhla NT.',
   'err.E_DUMPCAP_MISSING':
-    'dumpcap.exe was not found. Install Wireshark, which provides the capture helper blazma.nt uses on top of Npcap.',
+    'dumpcap.exe was not found. Install Wireshark, which provides the capture helper Nakhla NT uses on top of Npcap.',
   'err.E_IFACE_NOT_CAPTURABLE':
     'This adapter has no Npcap capture device. Choose an interface marked as capturable.',
   'err.E_IFACE_UNKNOWN': 'The selected interface no longer exists. Refresh the interface list.',
   'err.E_ALREADY_RUNNING': 'Monitoring is already running. Stop it before selecting another interface.',
   'err.E_CAPTURE_FAILED': 'Capture could not be started.',
   'err.E_CAPTURE_ENDED': 'Capture stopped unexpectedly.',
-  'err.E_ROUTER_UNSUPPORTED': 'This router is not controllable by blazma.nt.',
+  'err.E_ROUTER_UNSUPPORTED': 'This router is not controllable by Nakhla NT.',
   'err.E_ROUTER_LOGIN': 'Router login failed. Check the username and password.',
   'err.E_ROUTER_NOT_CONNECTED': 'Not connected to the router. Connect first.',
   'err.E_ROUTER_ACTION': 'The router rejected the request.'
@@ -276,7 +285,7 @@ const en = {
 export type TranslationKey = keyof typeof en
 
 const ar: Record<TranslationKey, string> = {
-  'app.name': 'blazma.nt',
+  'app.name': 'Nakhla NT',
   'app.tagline': 'مراقبة الشبكة وتحليل حركة البيانات',
 
   'nav.dashboard': 'لوحة المعلومات',
@@ -426,6 +435,7 @@ const ar: Record<TranslationKey, string> = {
   'dns.clearConfirm': 'حذف جميع استعلامات DNS المخزّنة؟ لا يمكن التراجع عن هذا.',
 
   'pcap.title': 'التقاط الحزم',
+  'pcap.needsNpcap': 'حفظ ملفات pcap يحتاج Npcap وWireshark',
   'pcap.explain': 'لا تُكتب أي حزم على القرص إلا أثناء عملية التقاط بدأتها أنت. لا يُسجَّل شيء تلقائيًا.',
   'pcap.start': 'بدء التقاط الحزم',
   'pcap.stop': 'إيقاف التقاط الحزم',
@@ -461,17 +471,25 @@ const ar: Record<TranslationKey, string> = {
   'settings.dbSize': 'حجم قاعدة البيانات',
   'settings.telemetry': 'التتبّع معطّل ولا يمكن تفعيله. لا تغادر أي بيانات هذا الجهاز.',
 
-  'env.npcapMissing': 'Npcap مطلوب لمراقبة حركة الشبكة.',
+  'env.npcapMissing': 'Npcap غير مثبّت (اختياري).',
   'env.npcapHelp':
-    'ثبّت Npcap من npcap.com مع تفعيل خيار «WinPcap API-compatible mode» أثناء التثبيت، ثم أعد تشغيل blazma.nt.',
+    'لا يوجد محرك التقاط جاهز بعد. أعد التشغيل كمدير لاستخدام محرك pktmon المدمج في ويندوز، أو ثبّت Npcap من npcap.com (مع خيار «WinPcap API-compatible mode») وWireshark لالتقاط مباشر لحظي.',
   'env.dumpcapMissing': 'لم يُعثر على dumpcap.exe.',
   'env.dumpcapHelp':
-    'يلتقط blazma.nt الحزم عبر dumpcap، وهو أداة الالتقاط التي تُثبَّت مع Wireshark. ثبّت Wireshark ثم أعد تشغيل البرنامج.',
+    'يلتقط نخلة NT الحزم عبر dumpcap، وهو أداة الالتقاط التي تُثبَّت مع Wireshark. ثبّت Wireshark ثم أعد تشغيل البرنامج.',
   'env.notElevated': 'البرنامج لا يعمل بصلاحيات مدير.',
   'env.ready': 'بيئة الالتقاط جاهزة',
+  'settings.engine': 'محرك الالتقاط',
+  'settings.engineAuto': 'تلقائي (Npcap أولًا ثم pktmon من ويندوز)',
+  'settings.engineNpcap': 'Npcap + dumpcap (مباشر، يحتاج Wireshark)',
+  'settings.enginePktmon': 'pktmon من ويندوز (مدمج، يحتاج صلاحيات المدير)',
+  'settings.engineHelp': 'pktmon جزء من ويندوز فلا تحتاج تثبيت أي شيء. يلتقط من كل بطاقات الشبكة ويعرض الحركة على دفعات كل بضع ثوانٍ.',
+  'settings.relaunchAdmin': 'إعادة التشغيل كمدير',
+  'settings.relaunchDeclined': 'لم تُمنح صلاحيات المدير.',
+  'err.E_PKTMON_NEEDS_ADMIN': 'محرك ويندوز المدمج (pktmon) يحتاج صلاحيات المدير. استخدم «إعادة التشغيل كمدير» من الإعدادات، أو ثبّت Npcap.',
 
   'legal.notice':
-    'راقب فقط الشبكات التي تملكها أو لديك تصريح بمراقبتها. blazma.nt سلبي وللقراءة فقط: لا يحقن ولا ينتحل ولا يعيد توجيه أي حركة.',
+    'راقب فقط الشبكات التي تملكها أو لديك تصريح بمراقبتها. نخلة NT سلبي وللقراءة فقط: لا يحقن ولا ينتحل ولا يعيد توجيه أي حركة.',
 
   'log.export': 'تصدير السجلات',
   'log.clear': 'مسح السجلات',
@@ -484,7 +502,7 @@ const ar: Record<TranslationKey, string> = {
   'router.notDetected': 'لم يُكتشف راوتر قابل للتحكم',
   'router.gateway': 'البوابة',
   'router.model': 'الموديل',
-  'router.notControllable': 'عُثر على الراوتر لكن لا يوجد تكامل تحكّم له في blazma.nt. المراقبة تعمل كالمعتاد.',
+  'router.notControllable': 'عُثر على الراوتر لكن لا يوجد تكامل تحكّم له في نخلة NT. المراقبة تعمل كالمعتاد.',
   'router.connect': 'اتصال',
   'router.disconnect': 'قطع الاتصال',
   'router.forget': 'نسيان بيانات الدخول',
@@ -493,10 +511,10 @@ const ar: Record<TranslationKey, string> = {
   'router.connecting': 'جارٍ الاتصال…',
   'router.username': 'اسم مستخدم المدير',
   'router.password': 'كلمة مرور المدير',
-  'router.usernameHint': 'غالبًا «admin». هذه بيانات دخول راوترك، تُدخَل داخل blazma.nt فقط.',
+  'router.usernameHint': 'غالبًا «admin». هذه بيانات دخول راوترك، تُدخَل داخل نخلة NT فقط.',
   'router.save': 'تذكّر هذا الدخول (مشفّرًا على هذا الجهاز)',
   'router.credentialNote':
-    'كلمة مرورك تُشفَّر بمخزن مفاتيح ويندوز ولا تغادر هذا الجهاز إطلاقًا. يستخدمها blazma.nt فقط لتسجيل الدخول إلى راوترك.',
+    'كلمة مرورك تُشفَّر بمخزن مفاتيح ويندوز ولا تغادر هذا الجهاز إطلاقًا. يستخدمها نخلة NT فقط لتسجيل الدخول إلى راوترك.',
   'router.devices': 'الأجهزة على الراوتر',
   'router.block': 'قطع النت',
   'router.unblock': 'إعادة النت',
@@ -506,7 +524,7 @@ const ar: Record<TranslationKey, string> = {
   'router.self': 'هذا الجهاز',
   'router.blockConfirm': 'قطع هذا الجهاز عن الشبكة عبر الراوتر؟ يمكنك إعادته في أي وقت.',
   'router.blockSelfConfirm':
-    'هذا هو الجهاز الذي يعمل عليه blazma.nt. حظره سيقطع نتك أنت، وقد تفقد الوصول إلى الراوتر. هل تكمل؟',
+    'هذا هو الجهاز الذي يعمل عليه نخلة NT. حظره سيقطع نتك أنت، وقد تفقد الوصول إلى الراوتر. هل تكمل؟',
   'router.rebootConfirm': 'إعادة تشغيل الراوتر الآن؟ سيفقد كل من على الشبكة الاتصال لدقيقة تقريبًا.',
   'router.reboot': 'إعادة تشغيل الراوتر',
   'router.dns': 'DNS الراوتر',
@@ -523,15 +541,15 @@ const ar: Record<TranslationKey, string> = {
   'router.warnActive': 'هذه أدوات تحكّم فعّالة. حظر جهاز يقطعه فعليًا؛ وإعادة التشغيل تُسقط كل الاتصالات.',
 
   'err.E_NPCAP_MISSING':
-    'Npcap مطلوب لمراقبة حركة الشبكة. ثبّت Npcap من npcap.com مع تفعيل خيار «WinPcap API-compatible mode»، ثم أعد تشغيل blazma.nt.',
+    'Npcap مطلوب لمراقبة حركة الشبكة. ثبّت Npcap من npcap.com مع تفعيل خيار «WinPcap API-compatible mode»، ثم أعد تشغيل نخلة NT.',
   'err.E_DUMPCAP_MISSING':
-    'لم يُعثر على dumpcap.exe. ثبّت Wireshark، فهو يوفّر أداة الالتقاط التي يستخدمها blazma.nt فوق Npcap.',
+    'لم يُعثر على dumpcap.exe. ثبّت Wireshark، فهو يوفّر أداة الالتقاط التي يستخدمها نخلة NT فوق Npcap.',
   'err.E_IFACE_NOT_CAPTURABLE': 'هذه البطاقة لا تملك جهاز التقاط Npcap. اختر واجهة موسومة بأنها قابلة للالتقاط.',
   'err.E_IFACE_UNKNOWN': 'الواجهة المختارة لم تعد موجودة. حدّث قائمة الواجهات.',
   'err.E_ALREADY_RUNNING': 'المراقبة تعمل بالفعل. أوقفها قبل اختيار واجهة أخرى.',
   'err.E_CAPTURE_FAILED': 'تعذّر بدء الالتقاط.',
   'err.E_CAPTURE_ENDED': 'توقّف الالتقاط بشكل غير متوقّع.',
-  'err.E_ROUTER_UNSUPPORTED': 'هذا الراوتر غير قابل للتحكم عبر blazma.nt.',
+  'err.E_ROUTER_UNSUPPORTED': 'هذا الراوتر غير قابل للتحكم عبر نخلة NT.',
   'err.E_ROUTER_LOGIN': 'فشل تسجيل الدخول إلى الراوتر. تحقّق من اسم المستخدم وكلمة المرور.',
   'err.E_ROUTER_NOT_CONNECTED': 'غير متصل بالراوتر. اتصل أولًا.',
   'err.E_ROUTER_ACTION': 'رفض الراوتر الطلب.'

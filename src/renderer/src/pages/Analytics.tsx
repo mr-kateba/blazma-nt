@@ -84,7 +84,7 @@ export function AnalyticsPage(): React.JSX.Element {
 
 function TopTile({ label, value, bytes }: { label: string; value: string; bytes: number }): React.JSX.Element {
   return (
-    <div className="rounded-xl border border-line bg-panel px-4 py-3">
+    <div className="rounded-[4px] border border-line bg-panel px-4 py-3">
       <div className="text-[11px] uppercase tracking-wide text-faint">{label}</div>
       <div className="mono mt-1 truncate text-[15px] text-ink" title={value}>
         {value}

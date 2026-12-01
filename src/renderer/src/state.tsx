@@ -58,6 +58,7 @@ const Context = createContext<AppState | null>(null)
 
 const FALLBACK_SETTINGS: AppSettings = {
   interfaceId: null,
+  captureEngine: 'auto',
   autoStart: false,
   privacyMode: false,
   storeDnsQueries: true,

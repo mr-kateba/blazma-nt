@@ -25,7 +25,7 @@ export function App(): React.JSX.Element {
       <div className="grid h-full w-full place-items-center bg-bg text-muted">
         <div className="flex flex-col items-center gap-3">
           <img src={logo} alt="" className="h-10 w-10" />
-          <span className="text-sm">blazma.nt</span>
+          <span className="text-sm">Nakhla NT</span>
         </div>
       </div>
     )

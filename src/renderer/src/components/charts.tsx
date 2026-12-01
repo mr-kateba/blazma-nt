@@ -20,7 +20,19 @@ import { formatBytes, formatTime } from '../format'
 import { EmptyState } from './ui'
 
 /** Chart palette shared by every visualisation, tuned for both themes. */
-export const SERIES_COLORS = ['#ff6d00', '#34d399', '#ffb300', '#a78bfa', '#ff5252', '#22d3ee', '#f472b6', '#94a3b8']
+export const SERIES_COLORS = [
+  'var(--accent)',
+  'var(--chart-up)',
+  'var(--ok)',
+  'var(--warn)',
+  'var(--text-faint)',
+  'var(--danger)',
+  'var(--text-muted)',
+  'var(--border-strong)'
+]
+
+/** Legend labels in neutral text; the coloured swatch carries the series colour. */
+const legendLabel = (value: string): React.JSX.Element => <span style={{ color: 'var(--text-muted)' }}>{value}</span>
 
 const axisStyle = { fontSize: 11, fill: 'var(--text-faint)' }
 const gridStroke = 'var(--grid)'
@@ -38,11 +50,11 @@ function TooltipBox({
 }): React.JSX.Element | null {
   if (!active || !payload?.length) return null
   return (
-    <div className="rounded-lg border border-line bg-bg-elevated px-3 py-2 text-xs shadow-lg">
+    <div className="rounded-[4px] border border-line bg-bg-elevated px-3 py-2 text-xs">
       {label !== undefined && <div className="mb-1 text-faint">{typeof label === 'number' ? formatTime(label) : label}</div>}
       {payload.map((entry, index) => (
         <div key={index} className="flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full" style={{ background: entry.color }} />
+          <span className="h-2 w-2" style={{ background: entry.color }} />
           <span className="text-muted">{entry.name}</span>
           <span className="tnum ms-auto font-medium text-ink">
             {typeof entry.value === 'number' ? valueFormatter(entry.value) : entry.value}
@@ -66,37 +78,29 @@ export function TrafficAreaChart({
   return (
     <ResponsiveContainer width="100%" height={height}>
       <AreaChart data={data} margin={{ top: 4, right: 8, bottom: 0, left: 8 }}>
-        <defs>
-          <linearGradient id="gradDown" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#ff6d00" stopOpacity={0.45} />
-            <stop offset="100%" stopColor="#ff6d00" stopOpacity={0.02} />
-          </linearGradient>
-          <linearGradient id="gradUp" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#34d399" stopOpacity={0.4} />
-            <stop offset="100%" stopColor="#34d399" stopOpacity={0.02} />
-          </linearGradient>
-        </defs>
         <CartesianGrid stroke={gridStroke} strokeDasharray="3 3" vertical={false} />
         <XAxis dataKey="ts" tickFormatter={formatTime} tick={axisStyle} stroke={gridStroke} minTickGap={40} />
         <YAxis tickFormatter={(v: number) => formatBytes(v, 0)} tick={axisStyle} stroke={gridStroke} width={62} />
         <Tooltip content={<TooltipBox valueFormatter={(v) => formatBytes(v)} />} />
-        <Legend wrapperStyle={{ fontSize: 11, color: 'var(--text-muted)' }} />
+        <Legend wrapperStyle={{ fontSize: 11, color: 'var(--text-muted)' }} formatter={legendLabel} />
         <Area
           type="monotone"
           dataKey="bytesDown"
           name="Download"
-          stroke="#ff6d00"
+          stroke="var(--accent)"
           strokeWidth={1.6}
-          fill="url(#gradDown)"
+          fill="var(--accent)"
+          fillOpacity={0.12}
           isAnimationActive={false}
         />
         <Area
           type="monotone"
           dataKey="bytesUp"
           name="Upload"
-          stroke="#34d399"
+          stroke="var(--chart-up)"
           strokeWidth={1.6}
-          fill="url(#gradUp)"
+          fill="var(--chart-up)"
+          fillOpacity={0.06}
           isAnimationActive={false}
         />
       </AreaChart>
@@ -125,7 +129,7 @@ export function PacketsLineChart({
           type="monotone"
           dataKey="packets"
           name="Packets"
-          stroke="#ffb300"
+          stroke="var(--accent)"
           strokeWidth={1.6}
           dot={false}
           isAnimationActive={false}
@@ -190,7 +194,7 @@ export function ProtocolPie({
           ))}
         </Pie>
         <Tooltip content={<TooltipBox valueFormatter={(v) => formatBytes(v)} />} />
-        <Legend wrapperStyle={{ fontSize: 11, color: 'var(--text-muted)' }} />
+        <Legend wrapperStyle={{ fontSize: 11, color: 'var(--text-muted)' }} formatter={legendLabel} />
       </PieChart>
     </ResponsiveContainer>
   )

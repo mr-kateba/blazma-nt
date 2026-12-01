@@ -3,7 +3,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { CaptureBackendId } from '../../shared/types.js'
 import { run } from '../utils/proc.js'
+import { dropDuplicateFrames, isPcapng, parsePcapng } from './pcapng.js'
 import { PcapStreamReader } from './pcapStream.js'
+import type { PcapPacket } from './pcapStream.js'
 import type { CaptureSource, CaptureSourceEvents } from './source.js'
 
 export interface PktmonOptions {
@@ -28,8 +30,11 @@ const DEFAULT_PKTMON = join(process.env.SystemRoot ?? 'C:\\Windows', 'System32',
  * observes, it never transmits.
  *
  * pktmon writes ETL files rather than streaming, so this runs a start → capture
- * → stop → convert → parse loop, feeding each converted pcap segment through the
- * same PcapStreamReader and parser the live dumpcap backend uses.
+ * → stop → convert → parse loop. `etl2pcap` emits pcapng, which is read by
+ * parsePcapng (classic pcap is still accepted in case a build emits it), and
+ * the packets go through the same parser the live dumpcap backend uses.
+ * Capture is limited to NIC components so a frame is not counted once per
+ * layer of the network stack it passes through.
  */
 export class PktmonSource implements CaptureSource {
   readonly id: CaptureBackendId = 'pktmon'
@@ -57,11 +62,11 @@ export class PktmonSource implements CaptureSource {
 
     // A probe start/stop surfaces "access denied" immediately rather than after
     // the first silent cycle, so the UI can tell the user to run as admin.
-    this.workDir = mkdtempSync(join(tmpdir(), 'blazma-pktmon-'))
+    this.workDir = mkdtempSync(join(tmpdir(), 'nakhla-nt-pktmon-'))
     const probeEtl = join(this.workDir, 'probe.etl')
     const probe = await run(
       this.toolPath,
-      ['start', '--capture', '--pkt-size', '96', '--file-name', probeEtl, '--file-size', '4'],
+      ['start', '--capture', '--comp', 'nics', '--pkt-size', '96', '--file-name', probeEtl, '--file-size', '4'],
       { timeoutMs: 10_000 }
     )
     await run(this.toolPath, ['stop'], { timeoutMs: 8000 }).catch(() => undefined)
@@ -71,7 +76,7 @@ export class PktmonSource implements CaptureSource {
       const denied = /access is denied/i.test(probe.stderr + probe.stdout)
       throw new Error(
         denied
-          ? 'pktmon needs Administrator rights. Restart blazma.nt as Administrator to capture without Npcap.'
+          ? 'pktmon needs Administrator rights. Use "Restart as administrator" in Settings to capture without Npcap.'
           : `pktmon could not start: ${(probe.stderr || probe.stdout).trim().slice(0, 200)}`
       )
     }
@@ -94,6 +99,8 @@ export class PktmonSource implements CaptureSource {
           [
             'start',
             '--capture',
+            '--comp',
+            'nics',
             '--pkt-size',
             String(this.snapLength),
             '--file-name',
@@ -126,7 +133,7 @@ export class PktmonSource implements CaptureSource {
     this.looping = false
   }
 
-  /** Reads one converted pcap segment and emits its packets. */
+  /** Reads one converted segment (pcapng, or classic pcap) and emits its packets. */
   private feed(pcapPath: string, events: CaptureSourceEvents): void {
     let buffer: Buffer
     try {
@@ -134,12 +141,8 @@ export class PktmonSource implements CaptureSource {
     } catch {
       return
     }
-    if (buffer.length < 24) return
-
-    const reader = new PcapStreamReader()
-    const packets = reader.push(new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength))
-    for (const packet of packets) events.onPacket(packet, reader.linkType)
-    if (reader.error) events.onError(`pktmon output could not be read: ${reader.error}`, false)
+    const bytes = new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength)
+    for (const { packet, linkType } of decodeSegment(bytes, events)) events.onPacket(packet, linkType)
   }
 
   private sleep(ms: number): Promise<void> {
@@ -169,4 +172,29 @@ export class PktmonSource implements CaptureSource {
     rmSync(this.workDir, { recursive: true, force: true })
     this.workDir = null
   }
+}
+
+/**
+ * Turns one converted pktmon segment into packets. Exported for tests: this is
+ * the part of the pktmon path that can be verified without an elevated capture.
+ */
+export function decodeSegment(
+  bytes: Uint8Array,
+  events?: Pick<CaptureSourceEvents, 'onError'>
+): Array<{ packet: PcapPacket; linkType: number }> {
+  if (bytes.length < 24) return []
+
+  if (isPcapng(bytes)) {
+    const result = parsePcapng(bytes)
+    if (result.error) events?.onError(`pktmon output could not be fully read: ${result.error}`, false)
+    return dropDuplicateFrames(result.packets).map((p) => ({
+      packet: { ts: p.ts, wireLength: p.wireLength, data: p.data },
+      linkType: p.linkType
+    }))
+  }
+
+  const reader = new PcapStreamReader()
+  const packets = reader.push(bytes)
+  if (reader.error) events?.onError(`pktmon output could not be read: ${reader.error}`, false)
+  return dropDuplicateFrames(packets).map((packet) => ({ packet, linkType: reader.linkType }))
 }

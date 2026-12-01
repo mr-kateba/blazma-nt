@@ -1,5 +1,5 @@
 /**
- * blazma.nt — shared contract between the backend (Electron main) and the UI (renderer).
+ * Nakhla NT — shared contract between the backend (Electron main) and the UI (renderer).
  * Everything crossing IPC is described here. Keep this file free of runtime imports.
  */
 
@@ -350,8 +350,16 @@ export type Theme = 'dark' | 'light' | 'system'
 export type Language = 'ar' | 'en'
 export type LogLevel = 'DEBUG' | 'INFO' | 'WARNING' | 'ERROR'
 
+export type CaptureEnginePreference = 'auto' | 'npcap' | 'pktmon'
+
 export interface AppSettings {
   interfaceId: string | null
+  /**
+   * Which capture engine to use. 'auto' prefers Npcap + dumpcap and falls back
+   * to Windows' built-in pktmon; 'pktmon' needs no extra software but needs
+   * Administrator rights.
+   */
+  captureEngine: CaptureEnginePreference
   autoStart: boolean
   /**
    * Privacy Mode: suppresses payload-derived detail everywhere.

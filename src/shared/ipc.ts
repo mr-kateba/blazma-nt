@@ -31,6 +31,7 @@ export type ExportDataset = 'devices' | 'connections' | 'traffic' | 'alerts' | '
  */
 export interface ApiMap {
   'env:report': { req: void; res: EnvironmentReport }
+  'app:relaunchElevated': { req: void; res: { ok: boolean } }
 
   'iface:list': { req: void; res: NetworkInterfaceInfo[] }
 
@@ -121,6 +122,7 @@ export interface ApiMap {
 export type ApiChannel = keyof ApiMap
 export const API_CHANNELS = [
   'env:report',
+  'app:relaunchElevated',
   'iface:list',
   'engine:start',
   'engine:stop',

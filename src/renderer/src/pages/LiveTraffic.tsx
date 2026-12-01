@@ -107,12 +107,12 @@ function FilterChips<T extends string | null>({
   onChange: (value: T) => void
 }): React.JSX.Element {
   return (
-    <div className="flex items-center gap-1 rounded-lg border border-line bg-bg-elevated p-0.5">
+    <div className="flex items-center gap-1 rounded-[4px] border border-line bg-bg-elevated p-0.5">
       {options.map((option) => (
         <button
           key={String(option.value)}
           onClick={() => onChange(option.value)}
-          className={`rounded-md px-2 py-1 text-xs transition-colors ${
+          className={`rounded-[2px] px-2 py-1 text-xs transition-colors ${
             value === option.value ? 'bg-accent-soft font-medium text-accent' : 'text-muted hover:text-ink'
           }`}
         >

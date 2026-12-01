@@ -138,7 +138,7 @@ export function runExport(
     writeFileSync(
       outputPath,
       renderTablePdf({
-        title: `blazma.nt — ${dataset}`,
+        title: `Nakhla NT — ${dataset}`,
         subtitle: `range: ${range}   exported: ${iso(Date.now())}   rows: ${data.rows.length}`,
         columns: data.columns,
         rows: data.rows

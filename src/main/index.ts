@@ -15,6 +15,19 @@ let store: Store | null = null
 let engine: Engine | null = null
 let disposeIpc: (() => void) | null = null
 
+/*
+  Data folder. The app was called blazma.nt and kept its database, logs and the
+  Chromium "Local State" file (which holds the key that decrypts the saved
+  router password via safeStorage) in %APPDATA%\blazma.nt. Electron would now
+  default to %APPDATA%\Nakhla NT, so pin the original folder: upgrades keep
+  every record and the router login, and new installs use the same path so the
+  installer's uninstall step always knows where the data lives.
+  NAKHLA_NT_DATA_DIR overrides it (tests, portable use).
+*/
+const LEGACY_DATA_DIR = 'blazma.nt'
+const dataDirOverride = process.env.NAKHLA_NT_DATA_DIR
+app.setPath('userData', dataDirOverride || join(app.getPath('appData'), LEGACY_DATA_DIR))
+
 // A second instance would fight over the database and the capture handle.
 if (!app.requestSingleInstanceLock()) {
   app.quit()
@@ -28,8 +41,8 @@ function createWindow(): BrowserWindow {
     minHeight: 680,
     show: false,
     autoHideMenuBar: true,
-    backgroundColor: '#121216',
-    title: 'blazma.nt',
+    backgroundColor: '#0B0B0C',
+    title: 'Nakhla NT',
     webPreferences: {
       preload: join(import.meta.dirname, '../preload/index.mjs'),
       // Security baseline: the renderer is a plain web page with no Node access
@@ -67,6 +80,7 @@ function createWindow(): BrowserWindow {
 }
 
 app.whenReady().then(() => {
+  // File name kept from blazma.nt so existing history opens as-is.
   const dbPath = join(app.getPath('userData'), 'blazma.db')
   store = new Store(dbPath)
 
@@ -74,7 +88,7 @@ app.whenReady().then(() => {
   const settings = new SettingsManager(store)
   const log = new Logger(store, bus)
   log.setLevel(settings.get().logLevel)
-  log.info(SCOPE, `blazma.nt started. Database: ${dbPath} (driver: ${store.db.driver})`)
+  log.info(SCOPE, `Nakhla NT ${app.getVersion()} started. Database: ${dbPath} (driver: ${store.db.driver})`)
 
   engine = new Engine(store, bus, settings, log)
   const router = new RouterManager(bus, log)

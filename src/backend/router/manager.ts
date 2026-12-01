@@ -99,7 +99,7 @@ export class RouterManager {
     try {
       const identity = this.identity ?? (await this.detect())
       if (!identity || !identity.controllable) {
-        throw codedError('E_ROUTER_UNSUPPORTED', 'This router is not controllable by blazma.nt.')
+        throw codedError('E_ROUTER_UNSUPPORTED', 'This router is not controllable by Nakhla NT.')
       }
 
       const client = new HuaweiClient(identity.gatewayIp)

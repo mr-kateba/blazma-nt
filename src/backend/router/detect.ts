@@ -30,7 +30,7 @@ export async function detectRouter(gatewayOverride?: string): Promise<RouterIden
     gatewayIp: gateway,
     controllable: false,
     loginScheme: 'unknown',
-    note: 'blazma.nt could not identify this router, so remote control is unavailable. Monitoring still works.'
+    note: 'Nakhla NT could not identify this router, so remote control is unavailable. Monitoring still works.'
   }
 
   const client = new HuaweiClient(gateway, 6000)

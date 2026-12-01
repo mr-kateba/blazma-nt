@@ -4,6 +4,7 @@ import { runExport } from '../backend/analytics/export.js'
 import { isTimeRange, resolveRange } from '../backend/analytics/ranges.js'
 import { buildReport } from '../backend/analytics/report.js'
 import { buildEnvironmentReport } from '../backend/capture/environment.js'
+import { relaunchElevated } from './elevate.js'
 import { PcapJob } from '../backend/capture/pcapJob.js'
 import type { EventBus } from '../backend/core/bus.js'
 import type { Engine } from '../backend/core/engine.js'
@@ -56,7 +57,11 @@ export function registerIpc(ctx: IpcContext): () => void {
   }
 
   const handlers: { [C in ApiChannel]: Handler<C> } = {
-    'env:report': () => buildEnvironmentReport(),
+    'env:report': () => buildEnvironmentReport(settings.get().captureEngine),
+    'app:relaunchElevated': () =>
+      relaunchElevated(async () => {
+        await engine.stop()
+      }),
 
     'iface:list': async () => {
       const env = await buildEnvironmentReport()
@@ -175,7 +180,7 @@ export function registerIpc(ctx: IpcContext): () => void {
     'pcap:choosePath': async () => {
       const result = await showSave({
         title: 'Save packet capture',
-        defaultPath: `blazma-capture-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.pcap`,
+        defaultPath: `nakhla-nt-capture-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.pcap`,
         filters: [{ name: 'Packet capture', extensions: ['pcap', 'pcapng'] }]
       })
       return { path: result.canceled || !result.filePath ? null : result.filePath }
@@ -257,7 +262,7 @@ export function registerIpc(ctx: IpcContext): () => void {
     'export:run': async ({ dataset, format, range: r }) => {
       const result = await showSave({
         title: `Export ${dataset}`,
-        defaultPath: `blazma-${dataset}-${new Date().toISOString().slice(0, 10)}.${format}`,
+        defaultPath: `nakhla-nt-${dataset}-${new Date().toISOString().slice(0, 10)}.${format}`,
         filters: [{ name: format.toUpperCase(), extensions: [format] }]
       })
       if (result.canceled || !result.filePath) return { path: null, rows: 0 }

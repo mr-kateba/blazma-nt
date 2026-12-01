@@ -3,6 +3,7 @@ import type { Store } from '../database/store.js'
 
 export const DEFAULT_SETTINGS: AppSettings = {
   interfaceId: null,
+  captureEngine: 'auto',
   autoStart: false,
   privacyMode: false,
   storeDnsQueries: true,
@@ -38,6 +39,7 @@ function coerce(raw: unknown): AppSettings {
 
   return {
     interfaceId: typeof s.interfaceId === 'string' && s.interfaceId.length < 512 ? s.interfaceId : null,
+    captureEngine: pick('captureEngine', ['auto', 'npcap', 'pktmon']),
     autoStart: bool('autoStart'),
     privacyMode: bool('privacyMode'),
     storeDnsQueries: bool('storeDnsQueries'),

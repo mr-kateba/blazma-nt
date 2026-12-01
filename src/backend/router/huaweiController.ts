@@ -14,7 +14,7 @@ export interface HuaweiApi {
 }
 
 /**
- * Turns the Huawei LTE API into blazma.nt's vendor-neutral router model.
+ * Turns the Huawei LTE API into Nakhla NT's vendor-neutral router model.
  *
  * All control actions go through the router's own API. The block mechanism is
  * the router's built-in WLAN MAC filter, i.e. the same feature exposed in its

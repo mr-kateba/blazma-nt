@@ -95,7 +95,7 @@ function AlertCard({
 
   return (
     <article
-      className={`rounded-xl border border-line border-s-[3px] bg-panel px-4 py-3 ${borderColor} ${
+      className={`rounded-[4px] border border-line border-s-[3px] bg-panel px-4 py-3 ${borderColor} ${
         alert.acknowledged ? 'opacity-55' : ''
       }`}
     >

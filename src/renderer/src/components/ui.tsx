@@ -20,7 +20,7 @@ export function Card({
 }): React.JSX.Element {
   return (
     <section
-      className={`rounded-xl border border-line bg-panel shadow-[0_1px_2px_rgba(0,0,0,0.18)] ${className}`}
+      className={`rounded-[4px] border border-line bg-panel ${className}`}
     >
       {(title || action) && (
         <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
@@ -52,7 +52,7 @@ export function StatCard({
     accent: 'text-accent'
   }[tone]
   return (
-    <div className="rounded-xl border border-line bg-panel px-4 py-3">
+    <div className="rounded-[4px] border border-line bg-panel px-4 py-3">
       <div className="text-[11px] font-medium uppercase tracking-wide text-faint">{label}</div>
       <div className={`tnum mt-1 text-2xl font-semibold ${toneColor}`}>{value}</div>
       {hint && <div className="mt-0.5 text-xs text-muted">{hint}</div>}
@@ -74,13 +74,13 @@ export function Badge({
     ok: 'bg-ok-soft text-ok border-transparent',
     warn: 'bg-warn-soft text-warn border-transparent',
     danger: 'bg-danger-soft text-danger border-transparent',
-    accent: 'bg-accent-soft text-accent border-transparent',
+    accent: 'bg-transparent text-accent border-accent',
     violet: 'bg-panel-hover text-violet border-line'
   }
   return (
     <span
       title={title}
-      className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap ${styles[tone]}`}
+      className={`inline-flex items-center gap-1 rounded-[2px] border px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap ${styles[tone]}`}
     >
       {children}
     </span>
@@ -111,8 +111,8 @@ export function Button({
 }): React.JSX.Element {
   const styles: Record<string, string> = {
     default: 'border-line bg-panel-hover text-ink hover:border-line-strong',
-    primary: 'border-transparent bg-accent text-on-accent hover:brightness-110 font-semibold',
-    danger: 'border-transparent bg-danger text-white hover:brightness-110 font-semibold',
+    primary: 'border-transparent bg-accent text-on-accent hover:bg-accent-hover font-semibold',
+    danger: 'border-transparent bg-danger text-white hover:opacity-90 font-semibold',
     ghost: 'border-transparent bg-transparent text-muted hover:text-ink hover:bg-panel-hover'
   }
   return (
@@ -121,7 +121,7 @@ export function Button({
       title={title}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[13px] transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${styles[variant]}`}
+      className={`inline-flex items-center gap-1.5 rounded-[2px] border px-3 py-1.5 text-[13px] transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${styles[variant]}`}
     >
       {children}
     </button>
@@ -147,7 +147,7 @@ export function TextInput({
       value={value}
       placeholder={placeholder}
       onChange={(event) => onChange(event.target.value)}
-      className={`rounded-lg border border-line bg-bg-elevated px-3 py-1.5 text-[13px] text-ink outline-none placeholder:text-faint focus:border-accent ${className}`}
+      className={`rounded-[2px] border border-line bg-bg-elevated px-3 py-1.5 text-[13px] text-ink outline-none placeholder:text-faint focus:border-accent ${className}`}
     />
   )
 }
@@ -167,7 +167,7 @@ export function Select<T extends string>({
     <select
       value={value}
       onChange={(event) => onChange(event.target.value as T)}
-      className={`rounded-lg border border-line bg-bg-elevated px-2.5 py-1.5 text-[13px] text-ink outline-none focus:border-accent ${className}`}
+      className={`rounded-[2px] border border-line bg-bg-elevated px-2.5 py-1.5 text-[13px] text-ink outline-none focus:border-accent ${className}`}
     >
       {options.map((option) => (
         <option key={option.value} value={option.value}>
@@ -196,13 +196,15 @@ export function Toggle({
         role="switch"
         aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={`mt-0.5 h-5 w-9 shrink-0 rounded-full border transition-colors ${
+        className={`mt-0.5 h-5 w-9 shrink-0 rounded-[2px] border transition-colors ${
           checked ? 'border-transparent bg-accent' : 'border-line bg-panel-hover'
         }`}
       >
         <span
-          className={`block h-4 w-4 rounded-full bg-white transition-transform ${
-            checked ? 'translate-x-[18px] rtl:-translate-x-[18px]' : 'translate-x-0.5 rtl:-translate-x-0.5'
+          className={`block h-4 w-4 rounded-[2px] transition-transform ${
+            checked
+              ? 'translate-x-[18px] bg-on-accent rtl:-translate-x-[18px]'
+              : 'translate-x-0.5 bg-faint rtl:-translate-x-0.5'
           }`}
         />
       </button>

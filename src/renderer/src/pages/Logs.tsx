@@ -53,7 +53,7 @@ export function LogsPage(): React.JSX.Element {
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = `blazma-logs-${new Date().toISOString().slice(0, 10)}.log`
+    link.download = `nakhla-nt-logs-${new Date().toISOString().slice(0, 10)}.log`
     link.click()
     URL.revokeObjectURL(url)
   }

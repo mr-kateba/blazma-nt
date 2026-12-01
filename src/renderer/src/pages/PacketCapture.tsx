@@ -56,7 +56,7 @@ export function PacketCapturePage(): React.JSX.Element {
                 className="w-full"
                 options={
                   capturable.length === 0
-                    ? [{ value: '', label: t('env.npcapMissing') }]
+                    ? [{ value: '', label: t('pcap.needsNpcap') }]
                     : capturable.map((i) => ({ value: i.id, label: `${i.name} ${i.ipv4[0] ? `(${i.ipv4[0]})` : ''}` }))
                 }
               />
@@ -118,7 +118,7 @@ export function PacketCapturePage(): React.JSX.Element {
                 <span className="tnum">{formatDuration(status.secondsElapsed * 1000)}</span>
               </Row>
               {status.error && (
-                <div className="rounded-lg border border-danger/40 bg-danger-soft px-3 py-2 text-xs text-danger">
+                <div className="rounded-[4px] border border-danger/40 bg-danger-soft px-3 py-2 text-xs text-danger">
                   {status.error}
                 </div>
               )}

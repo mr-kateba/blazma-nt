@@ -15,7 +15,7 @@ let store: Store
 const now = Date.now()
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'blazma-test-'))
+  dir = mkdtempSync(join(tmpdir(), 'nakhla-nt-test-'))
   store = new Store(join(dir, 'test.db'))
 })
 

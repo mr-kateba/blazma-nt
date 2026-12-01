@@ -61,7 +61,7 @@ export function RouterControlPage(): React.JSX.Element {
     <>
       <PageHeader title={t('router.title')} description={t('router.subtitle')} />
 
-      <div className="mb-3 rounded-lg border border-warn/40 bg-warn-soft px-4 py-2.5 text-xs leading-relaxed text-warn">
+      <div className="mb-3 rounded-[4px] border border-warn/40 bg-warn-soft px-4 py-2.5 text-xs leading-relaxed text-warn">
         ⚡ {t('router.warnActive')}
       </div>
 
@@ -142,7 +142,7 @@ function ConnectionPanel({
   return (
     <Card title={t('router.detected')} className="mb-4">
       <div className="space-y-3">
-        <div className="rounded-lg border border-line bg-bg-elevated px-3 py-2.5 text-[13px]">
+        <div className="rounded-[4px] border border-line bg-bg-elevated px-3 py-2.5 text-[13px]">
           {identity ? (
             <>
               <div className="flex items-center gap-2">
@@ -150,7 +150,7 @@ function ConnectionPanel({
                 {identity.vendor !== 'unknown' && <Badge tone="accent">{identity.vendor}</Badge>}
                 {connected ? (
                   <Badge tone="ok">
-                    <span className="live-dot inline-block h-1.5 w-1.5 rounded-full bg-ok" />
+                    <span className="inline-block h-1.5 w-1.5 rounded-full bg-ok" />
                     {t('router.connected')}
                   </Badge>
                 ) : (
@@ -179,11 +179,11 @@ function ConnectionPanel({
             </label>
             <label className="block">
               <span className="mb-1 block text-[11px] uppercase tracking-wide text-faint">{t('router.password')}</span>
-              {/* The user types their own router password here; blazma.nt only relays it to the router. */}
+              {/* The user types their own router password here; Nakhla NT only relays it to the router. */}
               <TextInput value={password} onChange={setPassword} type="password" className="w-full" />
             </label>
             <Toggle checked={save} onChange={setSave} label={t('router.save')} />
-            <p className="rounded-lg border border-line bg-bg-elevated px-3 py-2 text-[11px] leading-relaxed text-muted">
+            <p className="rounded-[4px] border border-line bg-bg-elevated px-3 py-2 text-[11px] leading-relaxed text-muted">
               🔒 {t('router.credentialNote')}
             </p>
             <Button variant="primary" onClick={connect} disabled={busy || connecting || !password}>
@@ -209,7 +209,7 @@ function ConnectionPanel({
         )}
 
         {status?.error && !connected && (
-          <div dir="auto" className="rounded-lg border border-danger/40 bg-danger-soft px-3 py-2 text-start text-xs text-danger">
+          <div dir="auto" className="rounded-[4px] border border-danger/40 bg-danger-soft px-3 py-2 text-start text-xs text-danger">
             {status.error}
           </div>
         )}
@@ -236,7 +236,7 @@ function SignalPanel({ signal }: { signal: RouterSignal }): React.JSX.Element {
 
 function Metric({ label, value }: { label: string; value: string }): React.JSX.Element {
   return (
-    <div className="rounded-lg border border-line bg-bg-elevated px-3 py-2">
+    <div className="rounded-[4px] border border-line bg-bg-elevated px-3 py-2">
       <div className="text-[10px] uppercase tracking-wide text-faint">{label}</div>
       <div className="mono mt-0.5 truncate text-sm text-ink">{value}</div>
     </div>

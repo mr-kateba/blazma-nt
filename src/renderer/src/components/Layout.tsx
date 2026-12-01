@@ -54,9 +54,11 @@ export function Layout({
     <div className="flex h-full w-full overflow-hidden bg-bg text-ink">
       <aside className="flex w-[212px] shrink-0 flex-col border-e border-line bg-bg-elevated">
         <div className="flex items-center gap-2.5 px-4 py-4">
-          <img src={logo} alt="" className="h-8 w-8 shrink-0" />
+          <img src={logo} alt="" className="h-8 w-8 shrink-0 rounded-[2px]" />
           <div className="min-w-0">
-            <div className="truncate text-[13px] font-semibold tracking-tight">blazma.nt</div>
+            <div className="truncate text-[13px] font-semibold tracking-tight" style={{ fontFamily: 'Readex Pro' }}>
+              Nakhla NT
+            </div>
             <div className="truncate text-[10px] text-faint">{t('app.tagline')}</div>
           </div>
         </div>
@@ -70,14 +72,16 @@ export function Layout({
                   <button
                     key={item.id}
                     onClick={() => onNavigate(item.id)}
-                    className={`mb-0.5 flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors ${
-                      active ? 'bg-accent-soft font-medium text-accent' : 'text-muted hover:bg-panel-hover hover:text-ink'
+                    className={`mb-0.5 flex w-full items-center gap-2.5 border-s-2 px-2.5 py-1.5 text-[13px] transition-colors ${
+                      active
+                        ? 'border-accent bg-panel-hover font-medium text-ink'
+                        : 'border-transparent text-muted hover:bg-panel-hover hover:text-ink'
                     }`}
                   >
                     <span className="w-4 text-center text-[12px] opacity-80">{item.icon}</span>
                     <span className="flex-1 text-start">{t(item.key)}</span>
                     {item.id === 'alerts' && unacked > 0 && (
-                      <span className="tnum rounded-full bg-danger px-1.5 text-[10px] font-semibold text-white">
+                      <span className="tnum rounded-[2px] bg-danger px-1.5 text-[10px] font-semibold text-white">
                         {unacked > 99 ? '99+' : unacked}
                       </span>
                     )}
@@ -115,7 +119,7 @@ function TopBar(): React.JSX.Element {
   const stateBadge =
     engine.state === 'running' ? (
       <Badge tone="ok">
-        <span className="live-dot inline-block h-1.5 w-1.5 rounded-full bg-ok" />
+        <span className="inline-block h-1.5 w-1.5 rounded-full bg-ok" />
         {t('engine.running')}
       </Badge>
     ) : engine.state === 'error' ? (
@@ -194,7 +198,7 @@ function Toast(): React.JSX.Element | null {
   return (
     <div className="fixed bottom-5 end-5 z-50 max-w-md">
       <div
-        className={`flex items-start gap-3 rounded-xl border px-4 py-3 text-[13px] shadow-xl ${
+        className={`flex items-start gap-3 rounded-[4px] border px-4 py-3 text-[13px] ${
           toast.kind === 'error' ? 'border-danger/40 bg-danger-soft text-danger' : 'border-line bg-panel text-ink'
         }`}
       >
